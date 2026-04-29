@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "The Archivist",
+    "slug": "the-archivist",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f3ecde"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.archivist.privatecatalog"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#f3ecde"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.archivist.privatecatalog"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow The Archivist to photograph book covers."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow The Archivist to access your book cover images.",
+          "cameraPermission": "Allow The Archivist to photograph book covers."
+        }
+      ],
+      "expo-barcode-scanner",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "replace-with-eas-project-id"
+      }
+    }
+  }
+}

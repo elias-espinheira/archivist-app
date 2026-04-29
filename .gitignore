@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+mobile/node_modules/
+
+# Environment files
+.env
+.env.*
+backend/.env
+mobile/.env
+!backend/.env.example
+!mobile/.env.example
+
+# Expo / React Native
+.expo/
+.expo-shared/
+android/build/
+ios/build/
+
+# Build outputs
+dist/
+build/
+coverage/
+.cache/
+mobile/dist-export/
+mobile/dist-export-remote/
+
+# Logs
+logs/
+*.log
+backend/*.log
+backend/*.pid
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Uploads generated at runtime
+backend/uploads/*
+!backend/uploads/.gitkeep
