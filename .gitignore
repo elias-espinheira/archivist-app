@@ -24,6 +24,7 @@ coverage/
 .cache/
 mobile/dist-export/
 mobile/dist-export-remote/
+mobile/dist-export-production/
 
 # Logs
 logs/

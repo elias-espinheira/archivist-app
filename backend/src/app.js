@@ -15,8 +15,12 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
+app.get("/", (_req, res) => {
+  res.json({ status: "ok", message: "Archivist backend" });
+});
+
 app.get("/health", (_req, res) => {
-  res.json({ status: "ok", service: "archivist-backend" });
+  res.json({ status: "ok", message: "Archivist backend", service: "archivist-backend" });
 });
 
 app.use("/books", bookRoutes);
