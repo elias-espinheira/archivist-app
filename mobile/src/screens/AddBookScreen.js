@@ -6,13 +6,13 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import * as ImagePicker from "expo-image-picker";
+import * as DocumentPicker from "expo-document-picker";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 import { useBooks } from "../context/BooksContext";
 import { useBookForm } from "../hooks/useBookForm";
 import { lookupBookByIsbn } from "../services/googleBooksService";
-import { uploadCoverImage } from "../services/uploadService";
+import { uploadBookAsset, uploadCoverImage } from "../services/uploadService";
 import { ArchivistScreen } from "../components/ArchivistScreen";
 import { SectionCard } from "../components/SectionCard";
 import { FormField } from "../components/FormField";
@@ -29,6 +29,7 @@ export function AddBookScreen({ route, navigation }) {
   const { form, updateField, mergeValues, setForm } = useBookForm(editingBook);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [localCoverUri, setLocalCoverUri] = useState("");
@@ -47,6 +48,9 @@ export function AddBookScreen({ route, navigation }) {
           translator: "",
           condition: "Good",
           coverImageUrl: "",
+          bookFileUrl: "",
+          bookFileName: "",
+          bookFileType: "",
         });
         setLocalCoverUri("");
       }
@@ -62,7 +66,32 @@ export function AddBookScreen({ route, navigation }) {
     [isEditing]
   );
 
-  const handleUpload = async (uri) => {
+  const resolveDocumentType = useCallback((asset) => {
+    if (asset.mimeType) {
+      return asset.mimeType;
+    }
+
+    const extension = asset.name?.split(".").pop()?.toLowerCase();
+
+    switch (extension) {
+      case "pdf":
+        return "application/pdf";
+      case "doc":
+        return "application/msword";
+      case "docx":
+        return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      case "png":
+        return "image/png";
+      case "jpg":
+      case "jpeg":
+      case "webp":
+        return "image/jpeg";
+      default:
+        return "";
+    }
+  }, []);
+
+  const handleCoverUpload = async (uri) => {
     try {
       setUploading(true);
       setLocalCoverUri(uri);
@@ -75,23 +104,62 @@ export function AddBookScreen({ route, navigation }) {
     }
   };
 
-  const handleGalleryPick = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  const handleBookFileUpload = async (asset) => {
+    try {
+      setUploadingDocument(true);
+      const uploaded = await uploadBookAsset(asset);
+      updateField("bookFileUrl", uploaded.url);
+      updateField("bookFileName", uploaded.originalName || asset.name || "");
+      updateField("bookFileType", uploaded.mimeType || asset.mimeType || "");
 
-    if (!permission.granted) {
-      Alert.alert("Permission required", "Gallery access is required to select a cover.");
+      Alert.alert(
+        "Book file attached",
+        "The PDF or document was linked to this archive entry. You can still add a separate cover image with Camera or by choosing an image file."
+      );
+    } catch (error) {
+      Alert.alert("Document upload failed", error.message);
+    } finally {
+      setUploadingDocument(false);
+    }
+  };
+
+  const handleDocumentPick = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: [
+        "image/*",
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ],
+      copyToCacheDirectory: true,
+      multiple: false,
+    });
+
+    if (result.canceled || !result.assets?.[0]) {
       return;
     }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      quality: 0.85,
-    });
+    const asset = result.assets[0];
+    const mimeType = resolveDocumentType(asset);
 
-    if (!result.canceled && result.assets?.[0]?.uri) {
-      await handleUpload(result.assets[0].uri);
+    if (mimeType.startsWith("image/")) {
+      await handleCoverUpload(asset.uri);
+      return;
     }
+
+    if (
+      mimeType === "application/pdf" ||
+      mimeType === "application/msword" ||
+      mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      await handleBookFileUpload(asset);
+      return;
+    }
+
+    Alert.alert(
+      "Unsupported file",
+      "Please choose an image, PDF, DOC or DOCX file."
+    );
   };
 
   const handleIsbnLookup = async (rawIsbn) => {
@@ -123,6 +191,9 @@ export function AddBookScreen({ route, navigation }) {
         translator: form.translator,
         condition: form.condition,
         coverImageUrl: form.coverImageUrl,
+        bookFileUrl: form.bookFileUrl,
+        bookFileName: form.bookFileName,
+        bookFileType: form.bookFileType,
       };
 
       const saved = isEditing
@@ -150,8 +221,10 @@ export function AddBookScreen({ route, navigation }) {
         <View style={styles.coverColumn}>
           <CoverPanel
             coverUri={previewUri}
-            uploading={uploading}
-            onSelectGallery={handleGalleryPick}
+            uploading={uploading || uploadingDocument}
+            fileName={form.bookFileName}
+            fileType={form.bookFileType}
+            onSelectGallery={handleDocumentPick}
             onOpenCamera={() => setCameraOpen(true)}
             onOpenScanner={() => setScannerOpen(true)}
           />
@@ -218,7 +291,7 @@ export function AddBookScreen({ route, navigation }) {
             <ActionButton
               title={submitting ? "Archiving..." : archiveLabel}
               onPress={handleSubmit}
-              disabled={submitting || uploading}
+              disabled={submitting || uploading || uploadingDocument}
             />
           </View>
         </SectionCard>
@@ -227,7 +300,7 @@ export function AddBookScreen({ route, navigation }) {
       <CameraCaptureModal
         visible={cameraOpen}
         onClose={() => setCameraOpen(false)}
-        onCapture={handleUpload}
+        onCapture={handleCoverUpload}
       />
       <IsbnScannerModal
         visible={scannerOpen}

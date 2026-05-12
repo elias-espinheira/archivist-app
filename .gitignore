@@ -25,6 +25,7 @@ coverage/
 mobile/dist-export/
 mobile/dist-export-remote/
 mobile/dist-export-production/
+mobile/dist-export-*/
 
 # Logs
 logs/

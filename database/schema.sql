@@ -9,9 +9,16 @@ CREATE TABLE IF NOT EXISTS books (
   translator TEXT,
   condition TEXT,
   cover_image_url TEXT,
+  book_file_url TEXT,
+  book_file_name TEXT,
+  book_file_type TEXT,
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE books ADD COLUMN IF NOT EXISTS book_file_url TEXT;
+ALTER TABLE books ADD COLUMN IF NOT EXISTS book_file_name TEXT;
+ALTER TABLE books ADD COLUMN IF NOT EXISTS book_file_type TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_books_title ON books USING btree (title);
 CREATE INDEX IF NOT EXISTS idx_books_author ON books USING btree (author);

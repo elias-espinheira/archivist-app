@@ -1,4 +1,5 @@
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { theme } from "../theme";
 
 export function ArchivistScreen({
@@ -7,18 +8,40 @@ export function ArchivistScreen({
   contentContainerStyle,
   style,
 }) {
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeAreaView style={[styles.safeArea, style]}>
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={[
+        styles.safeArea,
+        { paddingTop: Math.max(insets.top, 10) },
+        style,
+      ]}
+    >
       {scroll ? (
         <ScrollView
           style={styles.wrapper}
-          contentContainerStyle={[styles.content, contentContainerStyle]}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: theme.spacing.xl + insets.bottom + 88 },
+            contentContainerStyle,
+          ]}
           showsVerticalScrollIndicator={false}
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.wrapper, styles.content, contentContainerStyle]}>{children}</View>
+        <View
+          style={[
+            styles.wrapper,
+            styles.content,
+            { paddingBottom: theme.spacing.xl + insets.bottom + 88 },
+            contentContainerStyle,
+          ]}
+        >
+          {children}
+        </View>
       )}
     </SafeAreaView>
   );

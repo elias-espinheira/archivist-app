@@ -16,6 +16,9 @@ export function useBookForm(initialBook) {
         translator: initialBook.translator || "",
         condition: initialBook.condition || "Good",
         coverImageUrl: initialBook.coverImageUrl || "",
+        bookFileUrl: initialBook.bookFileUrl || "",
+        bookFileName: initialBook.bookFileName || "",
+        bookFileType: initialBook.bookFileType || "",
       });
       return;
     }

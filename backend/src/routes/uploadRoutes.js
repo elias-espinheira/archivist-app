@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const upload = require("../middleware/uploadMiddleware");
-const { uploadCover } = require("../controllers/uploadController");
+const { uploadAsset } = require("../controllers/uploadController");
 
 const router = Router();
 
@@ -9,10 +9,11 @@ router.get("/", (_req, res) => {
     status: "ok",
     message: "Upload route ready",
     method: "POST",
-    field: "cover",
+    field: "file",
+    accepts: ["image/*", "application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
   });
 });
 
-router.post("/", upload.single("cover"), uploadCover);
+router.post("/", upload.single("file"), uploadAsset);
 
 module.exports = router;

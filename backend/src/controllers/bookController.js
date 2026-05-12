@@ -13,6 +13,9 @@ function buildPayload(body) {
     translator: body.translator?.trim() || "",
     condition: body.condition?.trim() || "Good",
     coverImageUrl: body.coverImageUrl?.trim() || "",
+    bookFileUrl: body.bookFileUrl?.trim() || "",
+    bookFileName: body.bookFileName?.trim() || "",
+    bookFileType: body.bookFileType?.trim() || "",
   };
 }
 

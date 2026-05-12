@@ -7,11 +7,11 @@ import {
   Text,
   View,
 } from "react-native";
-import { BarCodeScanner } from "expo-barcode-scanner";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { theme } from "../theme";
 
 export function IsbnScannerModal({ visible, onClose, onIsbnFound }) {
-  const [permission, requestPermission] = BarCodeScanner.usePermissions();
+  const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
 
   const handleScan = async ({ data }) => {
@@ -34,14 +34,13 @@ export function IsbnScannerModal({ visible, onClose, onIsbnFound }) {
             <ActivityIndicator color="#fff8f1" />
           </View>
         ) : permission.granted ? (
-          <BarCodeScanner
+          <CameraView
             style={styles.scanner}
-            onBarCodeScanned={handleScan}
-            barCodeTypes={[
-              BarCodeScanner.Constants.BarCodeType.ean13,
-              BarCodeScanner.Constants.BarCodeType.ean8,
-              BarCodeScanner.Constants.BarCodeType.upc_a,
-            ]}
+            facing="back"
+            barcodeScannerSettings={{
+              barcodeTypes: ["ean13", "ean8", "upc_a"],
+            }}
+            onBarcodeScanned={handleScan}
           />
         ) : (
           <View style={styles.center}>

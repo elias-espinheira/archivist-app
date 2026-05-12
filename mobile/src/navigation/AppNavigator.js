@@ -2,6 +2,7 @@ import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LibraryScreen } from "../screens/LibraryScreen";
 import { CatalogScreen } from "../screens/CatalogScreen";
 import { AddBookScreen } from "../screens/AddBookScreen";
@@ -34,6 +35,8 @@ function icon(label, focused) {
 }
 
 function HomeTabs() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -41,9 +44,13 @@ function HomeTabs() {
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
-          height: 68,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 10),
           paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          marginBottom: 2,
         },
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textMuted,

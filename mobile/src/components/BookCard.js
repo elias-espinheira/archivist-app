@@ -9,7 +9,9 @@ export function BookCard({ book, onPress }) {
         <Image source={{ uri: book.coverImageUrl }} style={styles.cover} />
       ) : (
         <View style={[styles.cover, styles.coverPlaceholder]}>
-          <Text style={styles.placeholderText}>No Cover</Text>
+          <Text style={styles.placeholderText}>
+            {book.bookFileType === "application/pdf" ? "PDF" : "No Cover"}
+          </Text>
         </View>
       )}
 
@@ -23,6 +25,11 @@ export function BookCard({ book, onPress }) {
         <Text style={styles.meta}>
           {book.condition || "Good"} · {formatDate(book.createdAt)}
         </Text>
+        {book.bookFileName ? (
+          <Text style={styles.fileMeta} numberOfLines={1}>
+            File: {book.bookFileName}
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -73,6 +80,10 @@ const styles = StyleSheet.create({
   },
   meta: {
     color: theme.colors.textMuted,
+    fontSize: 12,
+  },
+  fileMeta: {
+    color: theme.colors.primarySoft,
     fontSize: 12,
   },
 });

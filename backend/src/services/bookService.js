@@ -11,6 +11,9 @@ const normalizeBook = (row) => ({
   translator: row.translator,
   condition: row.condition,
   coverImageUrl: row.cover_image_url,
+  bookFileUrl: row.book_file_url,
+  bookFileName: row.book_file_name,
+  bookFileType: row.book_file_type,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -24,7 +27,10 @@ const baseFields = `
   isbn,
   translator,
   condition,
-  cover_image_url
+  cover_image_url,
+  book_file_url,
+  book_file_name,
+  book_file_type
 `;
 
 async function listBooks(searchTerm) {
@@ -61,11 +67,14 @@ async function createBook(payload) {
     payload.translator,
     payload.condition,
     payload.coverImageUrl,
+    payload.bookFileUrl,
+    payload.bookFileName,
+    payload.bookFileType,
   ];
 
   const query = `
     INSERT INTO books (${baseFields}, created_at, updated_at)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW())
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NOW())
     RETURNING *
   `;
 
@@ -84,6 +93,9 @@ async function updateBook(id, payload) {
     payload.translator,
     payload.condition,
     payload.coverImageUrl,
+    payload.bookFileUrl,
+    payload.bookFileName,
+    payload.bookFileType,
     id,
   ];
 
@@ -99,8 +111,11 @@ async function updateBook(id, payload) {
       translator = $7,
       condition = $8,
       cover_image_url = $9,
+      book_file_url = $10,
+      book_file_name = $11,
+      book_file_type = $12,
       updated_at = NOW()
-    WHERE id = $10
+    WHERE id = $13
     RETURNING *
   `;
 

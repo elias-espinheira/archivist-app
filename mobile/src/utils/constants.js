@@ -17,4 +17,7 @@ export const DEFAULT_BOOK = {
   translator: "",
   condition: "Good",
   coverImageUrl: "",
+  bookFileUrl: "",
+  bookFileName: "",
+  bookFileType: "",
 };

@@ -21,9 +21,18 @@ const storage = multer.diskStorage({
   },
 });
 
+const allowedDocumentMimeTypes = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+
 const fileFilter = (_req, file, cb) => {
-  if (!file.mimetype.startsWith("image/")) {
-    cb(new Error("Only image uploads are allowed."));
+  const isCoverUpload = file.mimetype.startsWith("image/");
+  const isDocumentUpload = allowedDocumentMimeTypes.has(file.mimetype);
+
+  if (!isCoverUpload && !isDocumentUpload) {
+    cb(new Error("Only image, PDF, DOC and DOCX uploads are allowed."));
     return;
   }
 
@@ -32,7 +41,7 @@ const fileFilter = (_req, file, cb) => {
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter,
 });
 

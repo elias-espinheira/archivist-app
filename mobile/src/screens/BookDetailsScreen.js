@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Image, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Linking, StyleSheet, Text, View } from "react-native";
 import { ArchivistScreen } from "../components/ArchivistScreen";
 import { SectionCard } from "../components/SectionCard";
 import { ActionButton } from "../components/ActionButton";
@@ -39,6 +39,20 @@ export function BookDetailsScreen({ route, navigation }) {
     ]);
   };
 
+  const handleOpenFile = async () => {
+    if (!book?.bookFileUrl) {
+      return;
+    }
+
+    const supported = await Linking.canOpenURL(book.bookFileUrl);
+    if (!supported) {
+      Alert.alert("Cannot open file", "This device cannot open the attached document.");
+      return;
+    }
+
+    await Linking.openURL(book.bookFileUrl);
+  };
+
   if (!book) {
     return (
       <ArchivistScreen>
@@ -57,7 +71,9 @@ export function BookDetailsScreen({ route, navigation }) {
           <Image source={{ uri: book.coverImageUrl }} style={styles.cover} />
         ) : (
           <View style={[styles.cover, styles.coverPlaceholder]}>
-            <Text style={styles.coverPlaceholderText}>No cover</Text>
+            <Text style={styles.coverPlaceholderText}>
+              {book.bookFileType === "application/pdf" ? "PDF attached" : "No cover"}
+            </Text>
           </View>
         )}
 
@@ -68,14 +84,18 @@ export function BookDetailsScreen({ route, navigation }) {
           <MetadataRow label="ISBN" value={book.isbn} />
           <MetadataRow label="Translator" value={book.translator} />
           <MetadataRow label="Condition" value={book.condition} />
+          <MetadataRow label="Book File" value={book.bookFileName || "No document attached"} />
           <MetadataRow label="Archived" value={formatDate(book.createdAt)} />
         </SectionCard>
       </View>
 
       <View style={styles.actions}>
+        {book.bookFileUrl ? (
+          <ActionButton title="Open File" variant="secondary" onPress={handleOpenFile} />
+        ) : null}
         <ActionButton
           title="Edit"
-          variant="secondary"
+          variant={book.bookFileUrl ? "ghost" : "secondary"}
           onPress={() =>
             navigation.navigate("HomeTabs", {
               screen: "AddBook",
@@ -138,5 +158,6 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: "row",
     gap: 12,
+    flexWrap: "wrap",
   },
 });
