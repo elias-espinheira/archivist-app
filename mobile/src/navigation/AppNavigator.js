@@ -1,7 +1,7 @@
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { Text } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LibraryScreen } from "../screens/LibraryScreen";
 import { CatalogScreen } from "../screens/CatalogScreen";
@@ -26,11 +26,13 @@ const navigationTheme = {
   },
 };
 
-function icon(label, focused) {
+function icon(name, focused) {
   return (
-    <Text style={{ fontSize: 18, opacity: focused ? 1 : 0.55 }}>
-      {label}
-    </Text>
+    <MaterialCommunityIcons
+      name={name}
+      size={20}
+      color={focused ? theme.colors.primary : theme.colors.textMuted}
+    />
   );
 }
 
@@ -60,14 +62,14 @@ function HomeTabs() {
         name="Library"
         component={LibraryScreen}
         options={{
-          tabBarIcon: ({ focused }) => icon("⌂", focused),
+          tabBarIcon: ({ focused }) => icon("home-outline", focused),
         }}
       />
       <Tab.Screen
         name="Catalog"
         component={CatalogScreen}
         options={{
-          tabBarIcon: ({ focused }) => icon("☰", focused),
+          tabBarIcon: ({ focused }) => icon("bookshelf", focused),
         }}
       />
       <Tab.Screen
@@ -75,21 +77,21 @@ function HomeTabs() {
         component={AddBookScreen}
         options={{
           title: "Add Book",
-          tabBarIcon: ({ focused }) => icon("＋", focused),
+          tabBarIcon: ({ focused }) => icon("plus-circle-outline", focused),
         }}
       />
       <Tab.Screen
         name="Search"
         component={SearchScreen}
         options={{
-          tabBarIcon: ({ focused }) => icon("⌕", focused),
+          tabBarIcon: ({ focused }) => icon("magnify", focused),
         }}
       />
       <Tab.Screen
         name="Settings"
         component={SettingsScreen}
         options={{
-          tabBarIcon: ({ focused }) => icon("⚙", focused),
+          tabBarIcon: ({ focused }) => icon("cog-outline", focused),
         }}
       />
     </Tab.Navigator>

@@ -11,6 +11,8 @@ export function CoverPanel({
   onSelectGallery,
   onOpenCamera,
   onOpenScanner,
+  onClearCover,
+  onClearFile,
 }) {
   return (
     <SectionCard style={styles.card}>
@@ -57,6 +59,24 @@ export function CoverPanel({
           onPress={onOpenScanner}
           disabled={uploading}
         />
+        {coverUri ? (
+          <ActionButton
+            title="Remove Cover"
+            variant="ghost"
+            compact
+            onPress={onClearCover}
+            disabled={uploading}
+          />
+        ) : null}
+        {fileName ? (
+          <ActionButton
+            title="Remove File"
+            variant="ghost"
+            compact
+            onPress={onClearFile}
+            disabled={uploading}
+          />
+        ) : null}
       </View>
     </SectionCard>
   );

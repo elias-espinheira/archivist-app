@@ -1,4 +1,4 @@
-const fs = require("fs");
+const fs = require("fs/promises");
 const path = require("path");
 const { createCanvas } = require("@napi-rs/canvas");
 
@@ -12,7 +12,8 @@ function sanitizeBaseName(filename) {
 
 async function generatePdfFirstPageCover(filePath, originalName) {
   const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const data = new Uint8Array(fs.readFileSync(filePath));
+  const bytes = await fs.readFile(filePath);
+  const data = new Uint8Array(bytes);
   const pdf = await pdfjsLib.getDocument({ data, disableWorker: true }).promise;
   const page = await pdf.getPage(1);
   const viewport = page.getViewport({ scale: 1.5 });
@@ -27,7 +28,7 @@ async function generatePdfFirstPageCover(filePath, originalName) {
   const baseName = sanitizeBaseName(originalName);
   const coverFilename = `${Date.now()}-${baseName}-cover.png`;
   const coverPath = path.resolve(path.dirname(filePath), coverFilename);
-  fs.writeFileSync(coverPath, canvas.toBuffer("image/png"));
+  await fs.writeFile(coverPath, canvas.toBuffer("image/png"));
   return {
     coverFilename,
     coverPath,

@@ -179,6 +179,17 @@ export function AddBookScreen({ route, navigation }) {
     }
   };
 
+  const handleClearCover = () => {
+    setLocalCoverUri("");
+    updateField("coverImageUrl", "");
+  };
+
+  const handleClearFile = () => {
+    updateField("bookFileUrl", "");
+    updateField("bookFileName", "");
+    updateField("bookFileType", "");
+  };
+
   const handleSubmit = async () => {
     if (!form.title.trim() || !form.author.trim()) {
       Alert.alert("Required fields", "Title and Primary Author are required.");
@@ -233,6 +244,8 @@ export function AddBookScreen({ route, navigation }) {
             onSelectGallery={handleDocumentPick}
             onOpenCamera={() => setCameraOpen(true)}
             onOpenScanner={() => setScannerOpen(true)}
+            onClearCover={handleClearCover}
+            onClearFile={handleClearFile}
           />
         </View>
 
