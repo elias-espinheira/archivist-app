@@ -111,10 +111,16 @@ export function AddBookScreen({ route, navigation }) {
       updateField("bookFileUrl", uploaded.url);
       updateField("bookFileName", uploaded.originalName || asset.name || "");
       updateField("bookFileType", uploaded.mimeType || asset.mimeType || "");
+      if (!form.coverImageUrl && uploaded.generatedCoverUrl) {
+        updateField("coverImageUrl", uploaded.generatedCoverUrl);
+        setLocalCoverUri(uploaded.generatedCoverUrl);
+      }
 
       Alert.alert(
         "Book file attached",
-        "The PDF or document was linked to this archive entry. You can still add a separate cover image with Camera or by choosing an image file."
+        uploaded.generatedCoverUrl
+          ? "The file was linked and the first PDF page was used as cover. You can still replace it manually."
+          : "The PDF or document was linked to this archive entry. You can still add a separate cover image with Camera or by choosing an image file."
       );
     } catch (error) {
       Alert.alert("Document upload failed", error.message);

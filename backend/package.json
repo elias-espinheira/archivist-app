@@ -14,10 +14,12 @@
     "nodemon": "^3.1.14"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "multer": "^2.1.1",
+    "pdfjs-dist": "^5.7.284",
     "pg": "^8.20.0"
   }
 }
