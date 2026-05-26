@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -9,6 +12,7 @@ import {
 import * as DocumentPicker from "expo-document-picker";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBooks } from "../context/BooksContext";
 import { useBookForm } from "../hooks/useBookForm";
 import { lookupBookByIsbn } from "../services/googleBooksService";
@@ -34,6 +38,7 @@ export function AddBookScreen({ route, navigation }) {
   const [scannerOpen, setScannerOpen] = useState(false);
   const [localCoverUri, setLocalCoverUri] = useState("");
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   useFocusEffect(
     useCallback(() => {
@@ -227,94 +232,115 @@ export function AddBookScreen({ route, navigation }) {
     }
   };
 
-  return (
-    <ArchivistScreen>
-      <Text style={styles.title}>Add Book</Text>
-      <Text style={styles.subtitle}>
-        Register the folio exactly as it sits in your private collection.
-      </Text>
+  const busy = submitting || uploading || uploadingDocument;
 
-      <View style={[styles.layout, isWide && styles.layoutWide]}>
-        <View style={styles.coverColumn}>
-          <CoverPanel
-            coverUri={previewUri}
-            uploading={uploading || uploadingDocument}
-            fileName={form.bookFileName}
-            fileType={form.bookFileType}
-            onSelectGallery={handleDocumentPick}
-            onOpenCamera={() => setCameraOpen(true)}
-            onOpenScanner={() => setScannerOpen(true)}
-            onClearCover={handleClearCover}
-            onClearFile={handleClearFile}
+  return (
+    <ArchivistScreen scroll={false}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={styles.screen}
+      >
+        <ScrollView
+          style={styles.scrollArea}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: 140 + insets.bottom },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.title}>Add Book</Text>
+          <Text style={styles.subtitle}>
+            Register the folio exactly as it sits in your private collection.
+          </Text>
+
+          <View style={[styles.layout, isWide && styles.layoutWide]}>
+            <View style={styles.coverColumn}>
+              <CoverPanel
+                coverUri={previewUri}
+                uploading={uploading || uploadingDocument}
+                fileName={form.bookFileName}
+                fileType={form.bookFileType}
+                onSelectGallery={handleDocumentPick}
+                onOpenCamera={() => setCameraOpen(true)}
+                onOpenScanner={() => setScannerOpen(true)}
+                onClearCover={handleClearCover}
+                onClearFile={handleClearFile}
+              />
+            </View>
+
+            <SectionCard style={styles.formColumn}>
+              <Text style={styles.formHeading}>Folio Registration</Text>
+              <View style={styles.formGrid}>
+                <FormField
+                  label="Title"
+                  value={form.title}
+                  onChangeText={(value) => updateField("title", value)}
+                  placeholder="Work Title"
+                />
+                <FormField
+                  label="Primary Author"
+                  value={form.author}
+                  onChangeText={(value) => updateField("author", value)}
+                  placeholder="Primary Author"
+                />
+                <FormField
+                  label="Original Title"
+                  value={form.originalTitle}
+                  onChangeText={(value) => updateField("originalTitle", value)}
+                  placeholder="Original Title"
+                />
+                <FormField
+                  label="Publisher"
+                  value={form.publisher}
+                  onChangeText={(value) => updateField("publisher", value)}
+                  placeholder="Publisher"
+                />
+                <FormField
+                  label="Edition"
+                  value={form.edition}
+                  onChangeText={(value) => updateField("edition", value)}
+                  placeholder="Edition"
+                />
+                <FormField
+                  label="ISBN"
+                  value={form.isbn}
+                  onChangeText={(value) => updateField("isbn", value)}
+                  placeholder="ISBN Number"
+                />
+                <FormField
+                  label="Translator"
+                  value={form.translator}
+                  onChangeText={(value) => updateField("translator", value)}
+                  placeholder="Translation"
+                />
+                <ConditionPicker
+                  value={form.condition}
+                  onValueChange={(value) => updateField("condition", value)}
+                />
+              </View>
+            </SectionCard>
+          </View>
+        </ScrollView>
+
+        <View
+          style={[
+            styles.fixedActions,
+            { paddingBottom: 12 + insets.bottom },
+          ]}
+        >
+          <ActionButton
+            title="Lookup ISBN"
+            variant="secondary"
+            onPress={() => handleIsbnLookup(form.isbn)}
+            disabled={!form.isbn.trim() || busy}
+          />
+          <ActionButton
+            title={submitting ? "Archiving..." : archiveLabel}
+            onPress={handleSubmit}
+            disabled={busy}
           />
         </View>
-
-        <SectionCard style={styles.formColumn}>
-          <Text style={styles.formHeading}>Folio Registration</Text>
-          <View style={styles.formGrid}>
-            <FormField
-              label="Title"
-              value={form.title}
-              onChangeText={(value) => updateField("title", value)}
-              placeholder="Work Title"
-            />
-            <FormField
-              label="Primary Author"
-              value={form.author}
-              onChangeText={(value) => updateField("author", value)}
-              placeholder="Primary Author"
-            />
-            <FormField
-              label="Original Title"
-              value={form.originalTitle}
-              onChangeText={(value) => updateField("originalTitle", value)}
-              placeholder="Original Title"
-            />
-            <FormField
-              label="Publisher"
-              value={form.publisher}
-              onChangeText={(value) => updateField("publisher", value)}
-              placeholder="Publisher"
-            />
-            <FormField
-              label="Edition"
-              value={form.edition}
-              onChangeText={(value) => updateField("edition", value)}
-              placeholder="Edition"
-            />
-            <FormField
-              label="ISBN"
-              value={form.isbn}
-              onChangeText={(value) => updateField("isbn", value)}
-              placeholder="ISBN Number"
-            />
-            <FormField
-              label="Translator"
-              value={form.translator}
-              onChangeText={(value) => updateField("translator", value)}
-              placeholder="Translation"
-            />
-            <ConditionPicker
-              value={form.condition}
-              onValueChange={(value) => updateField("condition", value)}
-            />
-          </View>
-
-          <View style={styles.buttonGroup}>
-            <ActionButton
-              title="Lookup ISBN"
-              variant="secondary"
-              onPress={() => handleIsbnLookup(form.isbn)}
-              disabled={!form.isbn.trim()}
-            />
-            <ActionButton
-              title={submitting ? "Archiving..." : archiveLabel}
-              onPress={handleSubmit}
-              disabled={submitting || uploading || uploadingDocument}
-            />
-          </View>
-        </SectionCard>
-      </View>
+      </KeyboardAvoidingView>
 
       <CameraCaptureModal
         visible={cameraOpen}
@@ -331,6 +357,17 @@ export function AddBookScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  scrollArea: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
+    gap: theme.spacing.md,
+  },
   title: {
     fontSize: 34,
     color: theme.colors.text,
@@ -362,8 +399,12 @@ const styles = StyleSheet.create({
   formGrid: {
     gap: theme.spacing.md,
   },
-  buttonGroup: {
-    gap: 12,
-    marginTop: 4,
+  fixedActions: {
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: 10,
+    gap: 10,
   },
 });

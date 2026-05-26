@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LibraryScreen } from "../screens/LibraryScreen";
 import { CatalogScreen } from "../screens/CatalogScreen";
 import { AddBookScreen } from "../screens/AddBookScreen";
-import { SearchScreen } from "../screens/SearchScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { BookDetailsScreen } from "../screens/BookDetailsScreen";
 import { theme } from "../theme";
@@ -78,13 +77,6 @@ function HomeTabs() {
         options={{
           title: "Add Book",
           tabBarIcon: ({ focused }) => icon("plus-circle-outline", focused),
-        }}
-      />
-      <Tab.Screen
-        name="Search"
-        component={SearchScreen}
-        options={{
-          tabBarIcon: ({ focused }) => icon("magnify", focused),
         }}
       />
       <Tab.Screen
